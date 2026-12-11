@@ -18,7 +18,7 @@
     SECURITY: 'fititup_security',
     VERSION: 'fititup_schema_version'
   };
-  const CURRENT_SCHEMA_VERSION = '2.1';
+  const CURRENT_SCHEMA_VERSION = '2.2';
 
   // ── Cryptographic Hashing Utilities (Web Crypto SHA-256) ────────
   async function sha256(message) {
@@ -94,7 +94,7 @@
     instagramUrl: 'https://instagram.com/fititup07',
     youtubeUrl: 'https://youtube.com/@fititup07',
     tagline: 'Bring Out Your Beast.',
-    hindiTagline: 'अपने आप को बेहतर बनाओ, आज से शुरुआत करें।',
+    hindiTagline: '',
     yearsExperience: '5+',
     activeMembers: '500+'
   };
@@ -630,6 +630,9 @@
         }
         if (!s.tagline || s.tagline === 'Train Smart. Live Fit.') {
           s.tagline = DEFAULT_SETTINGS.tagline;
+        }
+        if (s.hindiTagline === 'अपने आप को बेहतर बनाओ, आज से शुरुआत करें।') {
+          s.hindiTagline = '';
         }
         if (!s.instagramUrl) s.instagramUrl = DEFAULT_SETTINGS.instagramUrl;
         if (!s.youtubeUrl) s.youtubeUrl = DEFAULT_SETTINGS.youtubeUrl;

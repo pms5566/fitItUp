@@ -801,7 +801,8 @@
 .marquee-band__inner {
   display: inline-flex;
   gap: var(--sp-12);
-  animation: marquee-scroll 20s linear infinite;
+  padding-right: var(--sp-12);
+  animation: marquee-scroll 24s linear infinite;
   flex-shrink: 0;
 }
 .marquee-band__item {
@@ -812,7 +813,7 @@
 }
 @keyframes marquee-scroll {
   0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  100% { transform: translateX(-100%); }
 }
 
 /* ══════════════════════════════════════════════════════════════

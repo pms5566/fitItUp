@@ -103,7 +103,7 @@
   --container-max:  1200px;
   --container-pad:  1rem;
   --nav-height:     68px;
-  --bottom-bar:     64px;
+  --bottom-bar:     0px;
 
   /* Z-index Scale */
   --z-base:   1;
@@ -345,7 +345,7 @@ h1, h2, h3, h4, h5, h6 {
 .grid-3 { display: grid; grid-template-columns: 1fr; gap: var(--sp-6); }
 .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-4); }
 
-/* Lime accent text helper */
+/* Red accent text helper */
 .text-accent { color: var(--clr-red); }
 
 .flex         { display: flex; }
@@ -372,7 +372,7 @@ h1, h2, h3, h4, h5, h6 {
 /* ── WhatsApp Floating Button ─────────────────────────────── */
 .wa-float {
   position: fixed;
-  bottom: calc(var(--bottom-bar) + 16px);
+  bottom: 20px;
   right: 20px;
   width: 56px;
   height: 56px;

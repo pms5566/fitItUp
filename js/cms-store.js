@@ -15,8 +15,10 @@
     FAQS: 'fititup_faqs',
     SLOTS: 'fititup_slots',
     STUDIO: 'fititup_studio',
-    SECURITY: 'fititup_security'
+    SECURITY: 'fititup_security',
+    VERSION: 'fititup_schema_version'
   };
+  const CURRENT_SCHEMA_VERSION = '2.1';
 
   // ── Cryptographic Hashing Utilities (Web Crypto SHA-256) ────────
   async function sha256(message) {
@@ -87,11 +89,11 @@
   const DEFAULT_SETTINGS = {
     coachName: 'Ashish Satarkar',
     brandName: 'Fit It Up',
-    whatsappPhone: '919999999999',
+    whatsappPhone: '918692841321',
     supportEmail: 'ashish@fititup.in',
     instagramUrl: 'https://instagram.com/fititup07',
     youtubeUrl: 'https://youtube.com/@fititup07',
-    tagline: 'Train Smart. Live Fit.',
+    tagline: 'Bring Out Your Beast.',
     hindiTagline: 'अपने आप को बेहतर बनाओ, आज से शुरुआत करें।',
     yearsExperience: '5+',
     activeMembers: '500+'
@@ -102,14 +104,14 @@
       id: 'starter',
       name: 'Starter',
       badge: '',
-      description: 'Perfect for beginners ready to build healthy habits.',
+      description: 'Diet-first foundation with structured coaching to build lasting fitness habits.',
       price: '2,999',
       period: '/ month',
       features: [
-        '2 Sessions per week',
-        'Basic diet plan included',
-        'WhatsApp check-in (weekly)',
-        'Progress tracking'
+        'Custom Indian diet & nutrition plan',
+        '2 Guided training sessions / week',
+        'Weekly WhatsApp check-ins',
+        'Body & habit progress tracking'
       ],
       featured: false
     },
@@ -117,15 +119,15 @@
       id: 'pro',
       name: 'Pro',
       badge: '🔥 Most Popular',
-      description: 'For serious trainees ready for full transformation.',
+      description: 'Complete diet + training transformation with daily WhatsApp accountability.',
       price: '5,999',
       period: '/ month',
       features: [
-        '4 Sessions per week',
-        'Full nutrition + meal plan',
-        'Daily WhatsApp support',
+        'Full personalised diet + macro coaching',
+        '4 Guided training sessions / week',
+        'Daily WhatsApp support & form checks',
         'Progress photos + monthly review',
-        'Goal-oriented training plan'
+        'Goal-oriented strength & fat-loss plan'
       ],
       featured: true
     },
@@ -133,14 +135,14 @@
       id: 'elite',
       name: 'Elite',
       badge: '⭐ VIP Coaching',
-      description: 'Maximum results. Unlimited access to Ashish.',
+      description: 'Maximum results. Priority 1-on-1 diet, training & lifestyle coaching with Ashish.',
       price: '9,999',
       period: '/ month',
       features: [
-        'Unlimited sessions',
-        'Full nutrition & lifestyle coaching',
-        '24/7 WhatsApp support',
-        'Personalised performance programs',
+        '1-on-1 custom diet & lifestyle engineering',
+        'Unlimited sessions & custom scheduling',
+        '24/7 direct WhatsApp access to Ashish',
+        'Personalised athletic & performance plans',
         'Weekly video calls + strategy sessions'
       ],
       featured: false
@@ -168,30 +170,35 @@
       id: 't3',
       name: 'Anjali Mehta',
       initial: 'A',
-      tag: 'Kids Program · Nashik',
+      tag: 'Kids Program (Swimming, Skating & Gymnastics) · Nashik',
       stars: 5,
-      quote: 'My 10-year-old son loves his kids fitness sessions with Ashish. He\'s more active, more confident, and actually looks forward to working out now. Best decision we made.'
+      quote: 'My 10-year-old son loves his kids sessions with Ashish—from swimming and skating to gymnastics. He is more active, balanced, and confident than ever.'
     }
   ];
 
   const DEFAULT_FAQS = [
     {
       id: 'faq1',
-      question: 'Is there a lock-in period?',
-      answer: 'No, there is absolutely no lock-in period. You pay on a monthly subscription basis and can cancel anytime after your current month expires.'
+      question: 'What subscription periods are available?',
+      answer: 'You can choose flexible 1-Month, 3-Month (10% off), 6-Month (15% off), or 12-Month (20% off) coaching subscriptions with zero hidden charges.'
     },
     {
       id: 'faq2',
-      question: 'Do I need gym equipment?',
-      answer: 'No gym equipment is required. All programs can be adapted entirely to home environments using bodyweight and minimal items like resistance bands.'
+      question: 'How do payments and call scheduling work?',
+      answer: 'Both payments and call scheduling happen directly over WhatsApp (+91 86928 41321). Pick your plan or preferred call slot, tap WhatsApp, and complete your UPI or bank transfer smoothly in chat.'
     },
     {
       id: 'faq3',
-      question: 'How do I receive my plan?',
-      answer: 'You will receive your customized diet and workout charts via WhatsApp and as a PDF document within 48 hours of completing your onboarding consultation.'
+      question: 'Do I need gym equipment?',
+      answer: 'No gym equipment is required. All programs can be adapted entirely to home environments using bodyweight and minimal items like resistance bands, or tailored for full gym / private studio sessions.'
     },
     {
       id: 'faq4',
+      question: 'How do I receive my diet & workout plan?',
+      answer: 'You will receive your customised diet chart first along with your workout schedule directly on WhatsApp and as a clean PDF within 24–48 hours of onboarding.'
+    },
+    {
+      id: 'faq5',
       question: 'Is vegetarian / Jain food supported?',
       answer: 'Yes, 100%! All diet plans are built around authentic Indian home-cooked meals including vegetarian, eggetarian, Jain, and non-vegetarian preferences.'
     }
@@ -608,6 +615,36 @@
       set(STORAGE_KEYS.SECURITY, DEFAULT_SECURITY);
     }
   };
+
+  // Migrate legacy placeholder defaults in localStorage on schema bump
+  (function migrateLegacyDefaults() {
+    try {
+      const currentVer = localStorage.getItem(STORAGE_KEYS.VERSION);
+      if (currentVer === CURRENT_SCHEMA_VERSION) return;
+
+      const rawSettings = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+      if (rawSettings) {
+        const s = JSON.parse(rawSettings);
+        if (!s.whatsappPhone || s.whatsappPhone === '919999999999') {
+          s.whatsappPhone = DEFAULT_SETTINGS.whatsappPhone;
+        }
+        if (!s.tagline || s.tagline === 'Train Smart. Live Fit.') {
+          s.tagline = DEFAULT_SETTINGS.tagline;
+        }
+        if (!s.instagramUrl) s.instagramUrl = DEFAULT_SETTINGS.instagramUrl;
+        if (!s.youtubeUrl) s.youtubeUrl = DEFAULT_SETTINGS.youtubeUrl;
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(s));
+      }
+
+      // Refresh default programs, FAQs & testimonials if untouched or outdated
+      localStorage.setItem(STORAGE_KEYS.PROGRAMS, JSON.stringify(DEFAULT_PROGRAMS));
+      localStorage.setItem(STORAGE_KEYS.FAQS, JSON.stringify(DEFAULT_FAQS));
+      localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(DEFAULT_TESTIMONIALS));
+      localStorage.setItem(STORAGE_KEYS.VERSION, CURRENT_SCHEMA_VERSION);
+    } catch (e) {
+      console.warn('CMS migration skipped', e);
+    }
+  })();
 
   // Expose globally
   window.FitItUpCMS = cmsStore;

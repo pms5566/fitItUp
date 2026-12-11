@@ -279,28 +279,61 @@ function toggleFaq(btn) {
 }
 
 // ── CMS Dynamic Synchronization Layer ─────────────────────────
+const SUBSCRIPTION_PERIODS = {
+  '1m':  { months: 1,  discount: 0,    label: '/ month',    title: '1 Month' },
+  '3m':  { months: 3,  discount: 0.10, label: '/ 3 months', title: '3 Months' },
+  '6m':  { months: 6,  discount: 0.15, label: '/ 6 months', title: '6 Months' },
+  '12m': { months: 12, discount: 0.20, label: '/ 12 months', title: '12 Months' }
+};
+let activePeriodKey = '1m';
+
+function parsePriceNumber(priceStr) {
+  const num = parseInt(String(priceStr || '0').replace(/[^0-9]/g, ''), 10);
+  return isNaN(num) ? 0 : num;
+}
+
+function formatInr(amount) {
+  return Number(amount || 0).toLocaleString('en-IN');
+}
+
+function setSubscriptionPeriod(periodKey) {
+  if (!SUBSCRIPTION_PERIODS[periodKey]) return;
+  activePeriodKey = periodKey;
+
+  document.querySelectorAll('.period-pill').forEach(btn => {
+    const isMatch = btn.getAttribute('data-period') === periodKey;
+    btn.classList.toggle('is-active', isMatch);
+    btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+  });
+
+  if (typeof window.__syncFitItUpCMS === 'function') {
+    window.__syncFitItUpCMS();
+  }
+}
+window.setSubscriptionPeriod = setSubscriptionPeriod;
+
 (function initCMSBridge() {
   function getCoachPhone() {
     if (window.FitItUpCMS) {
-      return window.FitItUpCMS.getSettings().whatsappPhone || '919999999999';
+      return window.FitItUpCMS.getSettings().whatsappPhone || '918692841321';
     }
-    return '919999999999';
+    return '918692841321';
   }
 
   function syncFromCMS() {
     if (!window.FitItUpCMS) return;
     const phone = getCoachPhone();
+    const cfg = window.FitItUpCMS.getSettings();
 
     // 1. Update WhatsApp CTAs
     document.querySelectorAll('a[href*="wa.me"]').forEach(link => {
-      const currentUrl = link.getAttribute('href');
+      const currentUrl = link.getAttribute('href') || '';
       const textMatch = currentUrl.match(/text=([^&]+)/);
       const textParam = textMatch ? `?text=${textMatch[1]}` : '';
       link.setAttribute('href', `https://wa.me/${phone}${textParam}`);
     });
 
     // 1b. Update Support Email Links
-    const cfg = window.FitItUpCMS.getSettings();
     if (cfg && cfg.supportEmail) {
       document.querySelectorAll('a[href^="mailto:"]').forEach(link => {
         link.setAttribute('href', `mailto:${cfg.supportEmail}`);
@@ -310,10 +343,15 @@ function toggleFaq(btn) {
       });
     }
 
-    // 1c. Update Instagram Links
+    // 1c. Update Instagram & YouTube Links
     if (cfg && cfg.instagramUrl) {
-      document.querySelectorAll('a[href*="instagram.com"]').forEach(link => {
+      document.querySelectorAll('a[href*="instagram.com"], a[data-social="instagram"]').forEach(link => {
         link.setAttribute('href', cfg.instagramUrl);
+      });
+    }
+    if (cfg && cfg.youtubeUrl) {
+      document.querySelectorAll('a[href*="youtube.com"], a[data-social="youtube"]').forEach(link => {
+        link.setAttribute('href', cfg.youtubeUrl);
       });
     }
 
@@ -327,21 +365,36 @@ function toggleFaq(btn) {
       }).join('');
     }
 
-    // 3. Render Programs
+    // 3. Render Programs with Selected Subscription Period
     const pricingGrid = document.querySelector('.pricing__grid');
     if (pricingGrid) {
       const programs = window.FitItUpCMS.getPrograms();
-      pricingGrid.innerHTML = programs.map((p, idx) => `
+      const periodCfg = SUBSCRIPTION_PERIODS[activePeriodKey] || SUBSCRIPTION_PERIODS['1m'];
+
+      pricingGrid.innerHTML = programs.map((p, idx) => {
+        const baseMonthly = parsePriceNumber(p.price);
+        const rawTotal = baseMonthly * periodCfg.months;
+        const finalAmount = periodCfg.discount > 0
+          ? Math.round(rawTotal * (1 - periodCfg.discount))
+          : rawTotal;
+        const savedAmount = rawTotal - finalAmount;
+        const formattedPrice = formatInr(finalAmount || p.price);
+        const waMsg = `Hi Ashish, I want to pay & join the ${p.name} Plan (${periodCfg.title} - ₹${formattedPrice}). Please share UPI / payment details!`;
+
+        return `
         <div class="pricing-card ${p.featured ? 'pricing-card--featured' : ''} ${p.id === 'elite' ? 'pricing-card--vip' : ''}" data-animate data-delay="${idx + 1}">
           ${p.badge ? `<div class="pricing-card__badge">${p.badge}</div>` : ''}
           <div>
             <div class="pricing-card__name">${p.name}</div>
             <div class="pricing-card__desc">${p.description}</div>
           </div>
-          <div class="pricing-card__price">
-            <span class="currency">₹</span>
-            <span class="amount">${p.price}</span>
-            <span class="period">${p.period}</span>
+          <div>
+            <div class="pricing-card__price">
+              <span class="currency">₹</span>
+              <span class="amount">${formattedPrice}</span>
+              <span class="period">${periodCfg.label}</span>
+            </div>
+            ${savedAmount > 0 ? `<span class="pricing-card__savings">Save ₹${formatInr(savedAmount)} (${Math.round(periodCfg.discount * 100)}% off)</span>` : ''}
           </div>
           <ul class="pricing-card__features">
             ${p.features.map(f => `
@@ -351,16 +404,36 @@ function toggleFaq(btn) {
               </li>
             `).join('')}
           </ul>
-          <a href="https://wa.me/${phone}?text=${encodeURIComponent(`Hi Ashish, I'm interested in the ${p.name} Plan!`)}" 
+          <a href="https://wa.me/${phone}?text=${encodeURIComponent(waMsg)}" 
              class="btn ${p.featured ? 'btn-primary' : 'btn-outline'}" 
              target="_blank" rel="noopener">
-            Book ${p.name} Plan ${p.featured ? '→' : ''}
+            Pay &amp; Join ${p.name} on WhatsApp →
           </a>
+        </div>
+      `;
+      }).join('');
+    }
+
+    // 4. Render Testimonials
+    const testiGrid = document.querySelector('.testimonials__grid');
+    if (testiGrid && window.FitItUpCMS.getTestimonials) {
+      const testimonials = window.FitItUpCMS.getTestimonials();
+      testiGrid.innerHTML = testimonials.map(t => `
+        <div class="testi-card">
+          <div class="testi-card__stars">${'<span>★</span>'.repeat(t.stars || 5)}</div>
+          <p class="testi-card__quote">${t.quote}</p>
+          <div class="testi-card__author">
+            <div class="testi-card__avatar">${t.initial || (t.name ? t.name.charAt(0).toUpperCase() : 'F')}</div>
+            <div>
+              <div class="testi-card__name">${t.name}</div>
+              <div class="testi-card__meta">${t.tag}</div>
+            </div>
+          </div>
         </div>
       `).join('');
     }
 
-    // 4. Render FAQs
+    // 5. Render FAQs
     const faqList = document.querySelector('.faq-list');
     if (faqList) {
       const faqs = window.FitItUpCMS.getFaqs();
@@ -377,7 +450,7 @@ function toggleFaq(btn) {
       `).join('');
     }
 
-    // 5. Render Studio Rates
+    // 6. Render Studio Rates
     const studioStrip = document.querySelector('.studio-rate-strip');
     if (studioStrip && window.FitItUpCMS.getStudio) {
       const studio = window.FitItUpCMS.getStudio();
@@ -399,6 +472,8 @@ function toggleFaq(btn) {
     }
   }
 
+  window.__syncFitItUpCMS = syncFromCMS;
+
   // Initial sync
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', syncFromCMS);
@@ -410,6 +485,100 @@ function toggleFaq(btn) {
   window.addEventListener('fititup_cms_update', syncFromCMS);
   window.addEventListener('storage', syncFromCMS);
 })();
+
+// ── Service Details Modal Handler ─────────────────────────────
+const SERVICE_DETAILS = {
+  diet: {
+    badge: 'Program #1 · Nutrition First',
+    title: 'Diet & Nutrition Plans',
+    desc: 'Transformation starts in the kitchen. Get a realistic, science-backed meal plan engineered around Indian home-cooked food—veg, eggetarian, Jain, or non-veg.',
+    points: [
+      'Custom calorie & macro breakdown tailored to fat loss, muscle gain, or maintenance',
+      'Practical Indian meal swaps, travel options & high-protein vegetarian ideas',
+      'Weekly diet adjustments based on weight, measurements & energy levels',
+      'Hydration, supplementation & recovery guidance included',
+      'Direct payment & onboarding over WhatsApp'
+    ],
+    waText: 'Hi Ashish, I want to start the Diet & Nutrition Plan. Please share subscription & payment details!'
+  },
+  'home-workout': {
+    badge: 'Program #2 · Train Anywhere',
+    title: 'Home Workout Coaching',
+    desc: 'Build serious strength, stamina, and lean muscle from your living room with zero or minimal equipment—no commercial gym required.',
+    points: [
+      'Structured weekly workout split tailored to your space and schedule',
+      'Bodyweight, calisthenics & resistance-band progressions',
+      'Exercise form review via video clips on WhatsApp',
+      'Warm-up, mobility & injury-prevention routines built in',
+      'Pairs seamlessly with your personalised diet plan'
+    ],
+    waText: 'Hi Ashish, I want to join Home Workout Coaching. Please share plan & WhatsApp payment details!'
+  },
+  'e-coaching': {
+    badge: 'Program #3 · Complete 1-on-1 Coaching',
+    title: 'Online E-Coaching',
+    desc: 'Full 1-on-1 online coaching with Ashish Satarkar—combining customised diet, progressive training, and relentless daily accountability.',
+    points: [
+      'Personalised diet + gym or home workout programming under one roof',
+      'Weekly check-ins with body composition & strength progression tracking',
+      'Direct WhatsApp messaging for daily form cues and meal feedback',
+      'Habit coaching for sleep, steps, and consistency',
+      'Available across 1, 3, 6, and 12-month subscription periods'
+    ],
+    waText: 'Hi Ashish, I want to join Online E-Coaching. Please share subscription & payment details!'
+  },
+  kids: {
+    badge: 'Program #4 · Youth Athletics',
+    title: 'Kids Program — Swimming, Skating & Gymnastics',
+    desc: 'Fun, safe, structured athletic development for kids—building water confidence, balance, agility, posture, and lifelong discipline through Swimming, Skating & Gymnastics.',
+    points: [
+      'Swimming: water confidence, breathing control, stroke mechanics & endurance',
+      'Skating: balance, stance, speed control, turning & coordination',
+      'Gymnastics: flexibility, core strength, body control & foundational agility',
+      'Age-appropriate progression designed to keep kids active and motivated',
+      'Direct parent updates & scheduling via WhatsApp'
+    ],
+    waText: 'Hi Ashish, I want details & batch timings for the Kids Program (Swimming, Skating & Gymnastics)!'
+  }
+};
+
+function openServiceModal(key) {
+  const data = SERVICE_DETAILS[key];
+  const modal = document.getElementById('service-modal');
+  if (!data || !modal) return;
+
+  const phone = window.FitItUpCMS ? window.FitItUpCMS.getSettings().whatsappPhone : '918692841321';
+
+  document.getElementById('modal-service-badge').textContent = data.badge;
+  document.getElementById('modal-service-title').textContent = data.title;
+  document.getElementById('modal-service-desc').textContent = data.desc;
+  document.getElementById('modal-service-points').innerHTML = data.points
+    .map(pt => `<li>${pt}</li>`)
+    .join('');
+
+  const waBtn = document.getElementById('modal-service-wa');
+  if (waBtn) {
+    waBtn.href = `https://wa.me/${phone}?text=${encodeURIComponent(data.waText)}`;
+  }
+
+  modal.classList.add('is-open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeServiceModal() {
+  const modal = document.getElementById('service-modal');
+  if (!modal) return;
+  modal.classList.remove('is-open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeServiceModal();
+});
+window.openServiceModal = openServiceModal;
+window.closeServiceModal = closeServiceModal;
 
 // ── Studio Rental Plan Selection Handler ────────────────────────
 let currentSelectedStudioPlan = { name: 'Creator Pass', price: '₹1,999' };
@@ -438,12 +607,12 @@ function selectStudioPlan(element, planName, defaultPrice) {
   currentSelectedStudioPlan = { name: planName, price: price };
   window.currentSelectedStudioPlan = currentSelectedStudioPlan;
 
-  const phone = window.FitItUpCMS ? window.FitItUpCMS.getSettings().whatsappPhone : '919999999999';
+  const phone = window.FitItUpCMS ? window.FitItUpCMS.getSettings().whatsappPhone : '918692841321';
   const waBtn = document.getElementById('studio-book-wa-btn');
   if (waBtn) {
-    const text = `Hi Ashish, I want to book the ${planName} (${price}) for the FitItUp Studio!`;
+    const text = `Hi Ashish, I want to pay & book the ${planName} (${price}) for the FitItUp Studio!`;
     waBtn.href = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
-    waBtn.textContent = `💬 Book ${planName} (${price}) on WhatsApp →`;
+    waBtn.textContent = `💬 Pay & Book ${planName} (${price}) on WhatsApp →`;
   }
 }
 
@@ -455,7 +624,7 @@ function scheduleStudioVisit() {
   const plan = window.currentSelectedStudioPlan || currentSelectedStudioPlan;
   const messageEl = document.getElementById('message');
   if (messageEl && !messageEl.value) {
-    messageEl.value = `Hi Ashish, I would like to schedule an in-person visit to inspect the private studio for the ${plan.name} (${plan.price}) plan.`;
+    messageEl.value = `Hi Ashish, I would like to schedule an in-person studio visit for the ${plan.name} (${plan.price}) plan.`;
   }
   const contactSec = document.getElementById('contact');
   if (contactSec) {
@@ -478,8 +647,8 @@ function selectSlot(btn) {
 function confirmBooking() {
   if (!selectedSlotBtn) return;
   const slot = selectedSlotBtn.textContent.trim();
-  const phone = window.FitItUpCMS ? window.FitItUpCMS.getSettings().whatsappPhone : '919999999999';
-  const text = `Hi Ashish! I'd like to book a free 15-minute clarity call for the *${slot}* time slot. Please let me know if this works!`;
+  const phone = window.FitItUpCMS ? window.FitItUpCMS.getSettings().whatsappPhone : '918692841321';
+  const text = `Hi Ashish! I'd like to schedule a coaching call for the *${slot}* time slot. Please confirm availability!`;
   const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   window.open(waUrl, '_blank');
 }
@@ -511,11 +680,11 @@ function handleFormSubmit(e) {
     });
   }
 
-  const coachPhone = window.FitItUpCMS ? window.FitItUpCMS.getSettings().whatsappPhone : '919999999999';
+  const coachPhone = window.FitItUpCMS ? window.FitItUpCMS.getSettings().whatsappPhone : '918692841321';
 
   // Construct structured WhatsApp message
   const waMessage = 
-`🔥 *FitItUp — Free Consultation Request*
+`🔥 *FitItUp — Coaching & Call Request*
 
 👤 *Name:* ${name}
 📱 *WhatsApp:* ${phone}

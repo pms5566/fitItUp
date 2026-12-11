@@ -47,7 +47,7 @@
 .hero__overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(4,8,8,0.94) 0%, rgba(4,8,8,0.75) 40%, rgba(4,8,8,0.15) 85%);
+  background: linear-gradient(90deg, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0.75) 42%, rgba(8,8,8,0.18) 85%);
   z-index: 1;
   pointer-events: none;
 }
@@ -56,10 +56,10 @@
   .hero__overlay {
     background: linear-gradient(
       180deg,
-      rgba(4, 8, 8, 0.45) 0%,
-      rgba(4, 8, 8, 0.2) 28%,
-      rgba(4, 8, 8, 0.65) 68%,
-      rgba(4, 8, 8, 0.94) 100%
+      rgba(8, 8, 8, 0.48) 0%,
+      rgba(8, 8, 8, 0.22) 28%,
+      rgba(8, 8, 8, 0.68) 68%,
+      rgba(8, 8, 8, 0.95) 100%
     );
   }
 }
@@ -70,7 +70,7 @@
   left: -10%;
   width: 50vw;
   height: 50vw;
-  background: radial-gradient(circle, rgba(0, 242, 254, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(229, 9, 20, 0.14) 0%, transparent 70%);
   z-index: 1;
   pointer-events: none;
 }
@@ -95,8 +95,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  background: rgba(191, 255, 0, 0.08);
-  border: 1px solid rgba(191, 255, 0, 0.22);
+  background: rgba(229, 9, 20, 0.12);
+  border: 1px solid rgba(229, 9, 20, 0.35);
   border-radius: var(--radius-pill);
   padding: 6px 14px;
   width: fit-content;
@@ -105,7 +105,7 @@
 .hero__eyebrow-dot {
   width: 6px;
   height: 6px;
-  background: var(--clr-red); /* Volt Lime */
+  background: var(--clr-red); /* Netflix Red */
   border-radius: 50%;
   animation: blink 1.5s ease-in-out infinite;
 }
@@ -135,7 +135,7 @@
 
 .hero__headline .highlight {
   color: var(--clr-red);
-  text-shadow: 0 0 30px rgba(191, 255, 0, 0.35);
+  text-shadow: 0 0 32px rgba(229, 9, 20, 0.45);
 }
 
 .hero__headline .outline {
@@ -290,11 +290,11 @@
 
 .orbit-badge {
   position: absolute;
-  background: rgba(8, 16, 16, 0.9);
+  background: rgba(18, 18, 18, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(0, 242, 254, 0.22);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 242, 254, 0.05);
+  border: 1px solid rgba(229, 9, 20, 0.28);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(229, 9, 20, 0.08);
   border-radius: var(--radius-lg);
   padding: 8px 12px;
   display: flex;
@@ -318,13 +318,13 @@
 .orbit-icon {
   width: 28px;
   height: 28px;
-  background: var(--clr-red); /* Volt Lime */
+  background: var(--clr-red); /* Netflix Red */
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1rem;
-  box-shadow: 0 0 10px rgba(191, 255, 0, 0.4);
+  box-shadow: 0 0 10px rgba(229, 9, 20, 0.45);
   flex-shrink: 0;
 }
 
@@ -356,11 +356,11 @@
   left: 50%;
   transform: translateX(-50%) scale(0.9);
   width: 290px;
-  background: rgba(8, 16, 16, 0.95);
+  background: rgba(18, 18, 18, 0.95);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--clr-cyan);
-  box-shadow: 0 12px 40px rgba(0, 242, 254, 0.2), 0 0 0 1px rgba(0, 242, 254, 0.05);
+  border: 1px solid var(--clr-red);
+  box-shadow: 0 12px 40px rgba(229, 9, 20, 0.25), 0 0 0 1px rgba(229, 9, 20, 0.08);
   border-radius: var(--radius-xl);
   padding: var(--sp-4) var(--sp-5);
   z-index: 10;

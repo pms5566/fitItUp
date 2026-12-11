@@ -1,7 +1,7 @@
 /* ============================================================
    FIT IT UP — Design System
    style.css — Base Tokens, Typography, Utilities
-   COLOR THEME: Cyber Toxic (Atoré Teal + AlexFitPro Lime + FitFactory Gold)
+   COLOR THEME: Netflix Red (#E50914) on Deep Obsidian Black
    ============================================================ */
 
 /* ── Google Fonts ─────────────────────────────────────────── */
@@ -9,31 +9,31 @@
 
 /* ── CSS Custom Properties (Design Tokens) ────────────────── */
 :root {
-  /* ── Dark Base Colors (Obsidian Teal-Black) ─────────── */
-  --clr-bg:          #040808;   /* Deep obsidian teal-black */
-  --clr-bg-2:        #081010;   /* Midnight teal-black */
-  --clr-bg-3:        #0c1616;   /* Dark forest teal */
-  --clr-surface:     #0c1616;
-  --clr-card:        #0c1616;
-  --clr-border:      rgba(0, 242, 254, 0.08); /* cyan-tinted borders */
+  /* ── Dark Base Colors (Deep Obsidian Black) ───────── */
+  --clr-bg:          #080808;   /* Deep obsidian black */
+  --clr-bg-2:        #101010;   /* Charcoal black */
+  --clr-bg-3:        #161616;   /* Elevated dark surface */
+  --clr-surface:     #141414;
+  --clr-card:        #141414;
+  --clr-border:      rgba(255, 255, 255, 0.10); /* neutral crisp borders */
 
-  /* ── Primary Accent: Electric Volt Lime Green ──────── */
-  --clr-red:         #BFFF00;   /* Volt Lime Green */
-  --clr-red-dark:    #A6DF00;
-  --clr-red-light:   #C8FF33;
-  --clr-red-glow:    rgba(191, 255, 0, 0.22);
-  --clr-red-glow-sm: rgba(191, 255, 0, 0.08);
+  /* ── Primary Accent: Netflix Red ──────────────────── */
+  --clr-red:         #E50914;   /* Netflix Logo Red */
+  --clr-red-dark:    #B20710;
+  --clr-red-light:   #F40612;
+  --clr-red-glow:    rgba(229, 9, 20, 0.28);
+  --clr-red-glow-sm: rgba(229, 9, 20, 0.10);
 
-  /* ── Secondary Accent: Cyber Neon Cyan ─────────────── */
-  --clr-cyan:        #00F2FE;   /* Cyber Neon Cyan */
-  --clr-cyan-glow:   rgba(0, 242, 254, 0.25);
+  /* ── Secondary Accent: Bright Crimson / Silver ────── */
+  --clr-cyan:        #FF3B30;   /* Highlight Crimson */
+  --clr-cyan-glow:   rgba(229, 9, 20, 0.25);
   
   --clr-white:       #FFFFFF;
-  --clr-off-white:   #F5F9F9;
-  --clr-gray-100:    #E0EAE8;
-  --clr-gray-300:    #9CB3B0;   /* Muted teal-gray for body copy */
-  --clr-gray-500:    #5B7270;
-  --clr-gray-700:    #243231;
+  --clr-off-white:   #F5F5F5;
+  --clr-gray-100:    #E5E5E5;
+  --clr-gray-300:    #B3B3B3;   /* Muted Netflix neutral gray */
+  --clr-gray-500:    #737373;
+  --clr-gray-700:    #2B2B2B;
 
   --clr-gold:        #FFD700;   /* Warm Gold */
   --clr-wa-green:    #25D366;
@@ -90,8 +90,8 @@
   --shadow-md:       0 4px 20px rgba(0,0,0,0.6);
   --shadow-lg:       0 8px 40px rgba(0,0,0,0.8);
   --glow-red:        0 0 20px var(--clr-red-glow), 0 0 60px var(--clr-red-glow-sm);
-  --glow-red-btn:    0 0 12px rgba(230,57,70,0.5);
-  --glow-red-strong: 0 0 30px rgba(230,57,70,0.6), 0 0 80px rgba(230,57,70,0.2);
+  --glow-red-btn:    0 0 14px rgba(229, 9, 20, 0.45);
+  --glow-red-strong: 0 0 30px rgba(229, 9, 20, 0.65), 0 0 80px rgba(229, 9, 20, 0.22);
 
   /* Transitions */
   --ease-fast:   150ms ease;
@@ -256,7 +256,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .btn-primary {
   background: var(--clr-red);
-  color: #0A0A0A;               /* dark text on lime — critical for contrast */
+  color: var(--clr-white);      /* crisp white text on Netflix red */
   font-weight: var(--fw-bold);
   box-shadow: var(--glow-red-btn);
 }
@@ -330,14 +330,14 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--radius-pill);
 }
 .badge-red {
-  background: rgba(200,245,58,0.12);
+  background: rgba(229, 9, 20, 0.14);
   color: var(--clr-red-light);
-  border: 1px solid rgba(200,245,58,0.3);
+  border: 1px solid rgba(229, 9, 20, 0.35);
 }
 .badge-gold {
-  background: rgba(200,245,58,0.12);
-  color: var(--clr-red);
-  border: 1px solid rgba(200,245,58,0.3);
+  background: rgba(255, 215, 0, 0.12);
+  color: var(--clr-gold);
+  border: 1px solid rgba(255, 215, 0, 0.3);
 }
 
 /* ── Grid / Flex Utilities ────────────────────────────────── */

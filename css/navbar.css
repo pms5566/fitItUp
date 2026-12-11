@@ -365,9 +365,9 @@
   }
 
   .navbar__cta .btn-primary {
-    background: rgba(191, 255, 0, 0.03) !important;
-    border: 1.5px solid rgba(191, 255, 0, 0.4) !important;
-    color: #BFFF00 !important;
+    background: rgba(229, 9, 20, 0.12) !important;
+    border: 1.5px solid rgba(229, 9, 20, 0.65) !important;
+    color: var(--clr-white) !important;
     box-shadow: none !important;
     padding-right: 36px !important;
     position: relative !important;
@@ -381,10 +381,10 @@
   }
 
   .navbar__cta .btn-primary:hover {
-    background: #BFFF00 !important;
-    color: #0A0A0A !important;
-    box-shadow: 0 0 16px rgba(191, 255, 0, 0.5) !important;
-    border-color: #BFFF00 !important;
+    background: #E50914 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 0 18px rgba(229, 9, 20, 0.55) !important;
+    border-color: #E50914 !important;
   }
 
   .navbar__cta .btn-primary:hover::after {
